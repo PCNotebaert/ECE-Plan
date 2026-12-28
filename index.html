@@ -137,7 +137,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
         </div>
         <div>
           <h1 class="text-lg font-bold text-slate-900 leading-tight">ECE Plan</h1>
-          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.31</p>
+          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.32</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -3908,7 +3908,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
       const convoc = String((state.config && state.config.convocLab) || '').trim();
       const feuilles = [
         { nom: 'Elèves', style: 'TableStyleMedium1', largeurs: [17.4, 13.2, 9, 19, 12, 32],
-          colonnes: ['Nom', 'Prénom', 'Classe', 'Enseignant habituel', 'Tiers-Temps', 'Autres aménagements'],
+          colonnes: ['Nom', 'Prénom', 'Classe', 'Enseignant habituel', 'Tiers-Temps', 'Autre aménagement'],
           lignes: state.students.map(s => [s.lastName || '', s.firstName || '', s.className || '', s.teacher || '', s.tt ? 'Oui' : 'Non', s.amenagement || '']) },
         { nom: 'Enseignants', style: 'TableStyleMedium1', largeurs: [18, 14, 11],
           colonnes: ['Nom', 'Laboratoire', 'Capacité'],

@@ -32,3 +32,4 @@
 - 1.29 (28/12/2026) : tableau de bord : alertes nominatives pour les élèves et les enseignants affectés sur aucun créneau et pour les sujets TP non affectés.
 - 1.30 (28/12/2026) : « Remettre à zéro » propose les élèves, les TP ou tout.
 - 1.31 (28/12/2026) : « Autres aménagements » par élève (liste déroulante, colonne Excel à l'import et à l'export, remarques des feuilles de route).
+- 1.32 (28/12/2026) : l'export nomme la nouvelle colonne « Autre aménagement », comme dans le classeur modèle.
