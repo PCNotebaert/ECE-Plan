@@ -137,7 +137,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
         </div>
         <div>
           <h1 class="text-lg font-bold text-slate-900 leading-tight">ECE Plan</h1>
-          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.28</p>
+          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.29</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -1418,21 +1418,39 @@ html body table thead th{font-family:inherit;color:#3b2b30}
       if (ttWarnings > 0) {
         alerts.push(`<div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-sm">⏳ <strong>${ttWarnings} alerte(s) Tiers-Temps :</strong> un ou plusieurs élèves TT ne sont pas placés sur le dernier créneau.</div>`);
       }
-      if (unassigned > 0 && totalCap >= state.students.length) {
-        alerts.push(`<div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm">ℹ️ ${unassigned} élève(s) n'ont pas encore de créneau. Dans le <strong>Planning matriciel</strong>, cliquez sur <strong>Répartir automatiquement</strong>.</div>`);
+      // Élèves, enseignants et sujets TP non affectés (avec leurs noms)
+      const liste = noms => noms.slice(0, 12).map(escapeHTML).join(', ') + (noms.length > 12 ? ` et ${noms.length - 12} autre(s)` : '');
+      const alerte = (icone, constat, detail) => alerts.push(`<div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm">${icone} <strong>${constat}</strong> ${detail}</div>`);
+      const nomEleve = s => `${s.lastName || ''} ${s.firstName || ''}`.trim();
+      const affectations = state.assignments || {};
+      const estPlace = s => { const a = affectations[s.id]; return Boolean(a && a.slotIndex < slots.length && getExaminerById(a.examinerId)); };
+      const places = state.students.filter(estPlace).map(s => affectations[s.id]);
+
+      const sansCreneau = state.students.filter(s => !estPlace(s)).map(nomEleve);
+      if (sansCreneau.length) {
+        alerte('🎓', `${sansCreneau.length} élève(s) affecté(s) sur aucun créneau :`, `${liste(sansCreneau)}. Dans le <strong>Planning matriciel</strong>, cliquez sur <strong>Répartir automatiquement</strong>.`);
       }
-      // TP non affectés dans le planning matriciel
-      if (state.students.length > 0 || state.examiners.length > 0) {
-        const places = state.students.map(s => (state.assignments || {})[s.id]).filter(Boolean);
-        const sansTP = places.filter(a => !a.subject).length;
-        const aucunTP = !Object.values(state.slotExaminerSubjects || {}).some(Boolean) && places.every(a => !a.subject);
-        const action = (state.subjects || []).length
-          ? "Dans le <strong>Planning matriciel</strong>, cliquez sur <strong>Affecter les TPs</strong>."
-          : "Ajoutez d'abord des sujets dans l'onglet <strong>Sujets ECE</strong>.";
-        if (aucunTP || sansTP > 0) {
-          const constat = aucunTP ? "Aucun TP n'est affecté dans le planning matriciel." : `${sansTP} élève(s) placé(s) n'ont pas de TP.`;
-          alerts.push(`<div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm">🧪 <strong>${constat}</strong> ${action}</div>`);
-        }
+
+      const occupes = new Set(places.map(a => a.examinerId));
+      const libres = state.students.length ? state.examiners.filter(e => !occupes.has(e.id)).map(e => e.name) : [];
+      if (libres.length) {
+        alerte('👨‍🏫', `${libres.length} enseignant(s) affecté(s) sur aucun créneau :`, `${liste(libres)}.`);
+      }
+
+      const action = "Dans le <strong>Planning matriciel</strong>, cliquez sur <strong>Affecter les TPs</strong> ou choisissez le TP dans la case.";
+      const aucunTP = !Object.values(state.slotExaminerSubjects || {}).some(Boolean) && places.every(a => !a.subject);
+      const sujets = state.subjects || [];
+      if (!sujets.length) {
+        if (state.students.length) alerte('🧪', "Aucun sujet TP enregistré.", "Ajoutez des sujets dans l'onglet <strong>Sujets ECE</strong>.");
+      } else if (aucunTP) {
+        if (state.students.length || state.examiners.length) alerte('🧪', "Aucun TP n'est affecté dans le planning matriciel.", action);
+      } else {
+        const utilises = new Set(places.map(a => normalizeName(a.subject || '')));
+        computeSlots().forEach(slot => state.examiners.forEach(ex => getCellCodes(ex.id, slot.index).forEach(c => utilises.add(normalizeName(c)))));
+        const inutilises = sujets.filter(s => !utilises.has(normalizeName(s.code))).map(s => s.code);
+        if (inutilises.length) alerte('🧪', `${inutilises.length} sujet(s) TP non affecté(s) :`, `${liste(inutilises)}.`);
+        const sansTP = state.students.filter(s => estPlace(s) && !affectations[s.id].subject).map(nomEleve);
+        if (sansTP.length) alerte('🧪', `${sansTP.length} élève(s) placé(s) sans TP :`, `${liste(sansTP)}. ${action}`);
       }
       document.getElementById('dashboard-alerts').innerHTML = alerts.join('');
 
