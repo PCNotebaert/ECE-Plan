@@ -136,7 +136,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
         </div>
         <div>
           <h1 class="text-lg font-bold text-slate-900 leading-tight">ECE Plan</h1>
-          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.15</p>
+          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.16</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -1106,8 +1106,9 @@ html body table thead th{font-family:inherit;color:#3b2b30}
         };
       }
 
-      const ttStudents = shuffle(state.students.filter(s => Boolean(s.tt)));
-      const normalStudents = shuffle(state.students.filter(s => !s.tt));
+      // Sans « dernier créneau » réservé (option décochée ou créneau unique), les élèves TT sont répartis comme les autres.
+      const ttStudents = ttEnabled ? shuffle(state.students.filter(s => Boolean(s.tt))) : [];
+      const normalStudents = shuffle(state.students.filter(s => !ttEnabled || !s.tt));
 
       let unassigned = 0;
 
