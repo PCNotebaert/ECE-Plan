@@ -136,7 +136,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
         </div>
         <div>
           <h1 class="text-lg font-bold text-slate-900 leading-tight">ECE Plan</h1>
-          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.22</p>
+          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.23</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -144,9 +144,6 @@ html body table thead th{font-family:inherit;color:#3b2b30}
           📊 Import Excel (.xlsx)
           <input type="file" id="excel-file-input" accept=".xlsx,.xls,.ods" class="hidden" onchange="handleExcelImport(event)" />
         </label>
-        <button onclick="autoAssign()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg shadow-sm transition">
-          ⚡ Répartir automatiquement
-        </button>
         <button onclick="exportCSV()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg shadow-sm transition">
           📥 Export CSV (Excel)
         </button>
@@ -576,6 +573,9 @@ html body table thead th{font-family:inherit;color:#3b2b30}
           <div id="schedule-slot-mismatch-banner" class="hidden min-w-0 px-2 py-0.5 rounded-full border border-amber-300 bg-amber-50 text-[11px] font-medium text-amber-900 truncate"></div>
           <button type="button" onclick="remettreAZeroPlanning()" title="Désaffecter tous les élèves et retirer tous les TP" class="ml-auto px-3 py-1.5 bg-white hover:bg-red-50 text-red-700 border border-red-300 text-xs font-medium rounded-lg shadow-sm transition whitespace-nowrap shrink-0">
             ↺ Remettre à zéro
+          </button>
+          <button type="button" onclick="autoAssign()" title="Répartir les élèves sur les créneaux et les enseignants" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg shadow-sm transition whitespace-nowrap shrink-0">
+            ⚡ Répartir automatiquement
           </button>
           <button type="button" onclick="assignMissingExaminerSubjects()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-lg shadow-sm transition whitespace-nowrap shrink-0">
             🧪 Affecter les TPs
@@ -1415,7 +1415,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
         alerts.push(`<div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-sm">⏳ <strong>${ttWarnings} alerte(s) Tiers-Temps :</strong> un ou plusieurs élèves TT ne sont pas placés sur le dernier créneau.</div>`);
       }
       if (unassigned > 0 && totalCap >= state.students.length) {
-        alerts.push(`<div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm">ℹ️ ${unassigned} élève(s) n'ont pas encore de créneau. Cliquez sur <strong>Répartir automatiquement</strong>.</div>`);
+        alerts.push(`<div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm">ℹ️ ${unassigned} élève(s) n'ont pas encore de créneau. Dans le <strong>Planning matriciel</strong>, cliquez sur <strong>Répartir automatiquement</strong>.</div>`);
       }
       document.getElementById('dashboard-alerts').innerHTML = alerts.join('');
 

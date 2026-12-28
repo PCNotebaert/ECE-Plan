@@ -23,3 +23,4 @@
 - 1.20 (28/12/2026) : une fois les TP affectés, un enseignant ajouté reçoit automatiquement le TP de son labo que les autres n'ont pas encore (aussi quand le TP est ajouté après lui) ; un TP retiré à la main n'est pas remis.
 - 1.21 (28/12/2026) : après un rechargement de la page, on reste sur l'onglet ouvert.
 - 1.22 (28/12/2026) : planning matriciel, bouton « Remettre à zéro » (désaffecte les élèves et retire les TP, après confirmation).
+- 1.23 (28/12/2026) : le bouton « Répartir automatiquement » passe de l'en-tête au planning matriciel.
