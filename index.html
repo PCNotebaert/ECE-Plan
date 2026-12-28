@@ -122,7 +122,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
   <style id="ece-colonnes">#tab-schedule table{table-layout:fixed;width:100%}#tab-schedule thead th{width:220px}#tab-schedule thead th:first-child{width:150px}#tab-schedule td{overflow-wrap:anywhere}</style>
   <style id="ece-ajustement">@media screen{body:has(#tab-schedule:not(.hidden)) main,body:has(#tab-students:not(.hidden)) main{max-width:none}}@media print{#tab-schedule table{zoom:1!important;width:100%!important}}</style>
   <style id="ece-actions">@media screen{#schedule-actions{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:25;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:max-content;max-width:calc(100vw - 24px);padding:8px 10px;background:#fffdf6;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 10px 30px rgba(15,23,42,.22)}#schedule-actions button{font-size:14px;padding:8px 14px}#tab-schedule{padding-bottom:88px}#raz-menu{position:absolute;bottom:calc(100% + 12px);left:-10px;display:flex;flex-direction:column;gap:4px;min-width:200px;padding:6px;background:#fffdf6;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.22)}#raz-menu[hidden]{display:none}#raz-menu button{text-align:left;border-radius:8px}#raz-menu button:hover{background:#fee2e2}}</style>
-  <style id="ece-eleves">@media screen{#tab-students table{width:100%!important}#tab-students thead th{white-space:nowrap}#tab-students th.triable{cursor:pointer;user-select:none}#tab-students th.triable:hover{text-decoration:underline}#tab-students th.triable::after{content:' ' attr(data-fleche);font-size:.8em;opacity:.7}#tab-students th,#tab-students td{padding-left:.4rem;padding-right:.4rem;width:1%}#tab-students th:nth-child(8),#tab-students td:nth-child(8){width:auto}#tab-students .liste-sujet{width:100%;min-width:13rem}#tab-students td:nth-child(9) span{white-space:nowrap}}@media print{#tab-students table{zoom:1!important}}</style>
+  <style id="ece-eleves">@media screen{#tab-students table{width:100%!important}#tab-students .champ-amenagement{min-width:12rem}#tab-students thead th{white-space:nowrap}#tab-students th.triable{cursor:pointer;user-select:none}#tab-students th.triable:hover{text-decoration:underline}#tab-students th.triable::after{content:' ' attr(data-fleche);font-size:.8em;opacity:.7}#tab-students th,#tab-students td{padding-left:.4rem;padding-right:.4rem;width:1%}#tab-students th:nth-child(8),#tab-students td:nth-child(8){width:auto}#tab-students .liste-sujet{width:100%;min-width:13rem}#tab-students td:nth-child(9) span{white-space:nowrap}}@media print{#tab-students table{zoom:1!important}}</style>
   <style id="ece-exceptions">html body .ece-exception{background-color:#eadcf7!important;color:#4a2370!important;border:1px solid #8b5fbf!important}</style>
   <style id="ece-badges">html body span.rounded,html body span.rounded-full{white-space:nowrap;flex-shrink:0}html body #tab-schedule button div.flex>span:not(:first-child){white-space:nowrap;flex-shrink:0}html body #tab-schedule button div.flex>span:first-child{min-width:0}</style>
 </head>
@@ -137,7 +137,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
         </div>
         <div>
           <h1 class="text-lg font-bold text-slate-900 leading-tight">ECE Plan</h1>
-          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.32</p>
+          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.33</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -388,7 +388,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
             </label>
             <div>
               <label for="stu-amenagement" class="block text-xs text-slate-600 mb-1">Autres aménagements</label>
-              <select id="stu-amenagement" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-sm bg-white"><option value="">Aucun</option></select>
+              <input type="text" id="stu-amenagement" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-sm" placeholder="ex. Salle isolée" />
             </div>
             <button type="submit" class="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition">
               + Ajouter l'élève
@@ -1542,28 +1542,10 @@ html body table thead th{font-family:inherit;color:#3b2b30}
     }
 
     // Tri de la liste des élèves : clic sur un en-tête (second clic : ordre inverse)
-    const AMENAGEMENTS_DE_BASE = ['Salle isolée', 'Assistance pour la manipulation'];
-
-    // Libellés proposés : ceux de base, puis ceux chargés depuis les fichiers
-    function listeAmenagements() {
-      const vus = new Map();
-      [...AMENAGEMENTS_DE_BASE, ...(state.amenagements || []), ...(state.students || []).map(s => s.amenagement)].forEach(l => {
-        const libelle = String(l || '').trim();
-        if (libelle && !vus.has(normalizeName(libelle))) vus.set(normalizeName(libelle), libelle);
-      });
-      return [...vus.values()];
-    }
-
+    // Aménagement saisi librement ; « Non » ou « Aucun » dans un fichier valent vide
     function libelleAmenagement(texte) {
       const t = String(texte || '').trim();
-      if (!t || ['non', 'aucun', '-', '—'].includes(normalizeName(t))) return '';
-      return listeAmenagements().find(l => normalizeName(l) === normalizeName(t)) || t;
-    }
-
-    function optionsAmenagement(valeur) {
-      const choisi = normalizeName(valeur || '');
-      return '<option value="">Aucun</option>' + listeAmenagements()
-        .map(l => `<option value="${escapeHTML(l)}" ${normalizeName(l) === choisi ? 'selected' : ''}>${escapeHTML(l)}</option>`).join('');
+      return ['non', 'aucun', '-', '—'].includes(normalizeName(t)) ? '' : t;
     }
 
     const COLONNES_TRI = { 1: 'nom', 2: 'prenom', 3: 'classe', 4: 'enseignant', 5: 'tt', 6: 'amenagement', 7: 'sujet', 8: 'affectation' };
@@ -1633,11 +1615,6 @@ html body table thead th{font-family:inherit;color:#3b2b30}
 
       trierEleves(filtered, slots);
       marquerTri();
-      const choixForm = document.getElementById('stu-amenagement');
-      if (choixForm) {
-        const courant = choixForm.value;
-        choixForm.innerHTML = optionsAmenagement(courant);
-      }
 
       document.getElementById('students-table-body').innerHTML = filtered.map(s => {
         const a = state.assignments[s.id];
@@ -1667,7 +1644,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
             <td class="px-4 py-2"><input type="text" value="${escapeHTML(s.className)}" onchange="updateStudent('${s.id}','className',this.value)" class="w-20 bg-transparent border border-transparent hover:border-slate-300 focus:border-blue-500 rounded px-1 py-0.5 text-sm" /></td>
             <td class="px-4 py-2"><input type="text" list="examiner-names-list" value="${escapeHTML(s.teacher)}" onchange="updateStudent('${s.id}','teacher',this.value)" class="w-full bg-transparent border border-transparent hover:border-slate-300 focus:border-blue-500 rounded px-1 py-0.5 text-sm" placeholder="Aucun" /></td>
             <td class="px-4 py-2 text-center"><input type="checkbox" ${s.tt ? 'checked' : ''} onchange="updateStudent('${s.id}','tt',this.checked)" class="w-4 h-4 text-amber-600 rounded" /></td>
-            <td class="px-4 py-2"><select aria-label="Autres aménagements" onchange="updateStudent('${s.id}','amenagement',this.value)" class="liste-amenagement px-1 py-0.5 border border-slate-300 rounded text-xs bg-white">${optionsAmenagement(s.amenagement)}</select></td>
+            <td class="px-4 py-2"><input type="text" aria-label="Autres aménagements" value="${escapeHTML(s.amenagement || '')}" onchange="updateStudent('${s.id}','amenagement',this.value.trim())" class="champ-amenagement w-full bg-transparent border border-transparent hover:border-slate-300 focus:border-blue-500 rounded px-1 py-0.5 text-sm" placeholder="Aucun" /></td>
             <td
               class="px-4 py-2"
               ondragover="handleSubjectDropTargetOver(event)"
@@ -1896,7 +1873,6 @@ html body table thead th{font-family:inherit;color:#3b2b30}
             labs: [...labsSet],
             examiners: parsedEx,
             students: parsedStu,
-            amenagements: [...new Set(parsedStu.map(s => s.amenagement).filter(Boolean))],
             subjects: parsedSub,
             assignments: {},
             slotExaminerSubjects: {},
@@ -1968,7 +1944,6 @@ html body table thead th{font-family:inherit;color:#3b2b30}
         const ttRaw = (cols[4] || '').toLowerCase();
         const tt = ['oui', 'yes', '1', 'true', 'tt', 'x'].includes(ttRaw);
         const amenagement = libelleAmenagement(cols[5]);
-        if (amenagement) state.amenagements = [...new Set([...(state.amenagements || []), amenagement])];
         imported.push({
           id: 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           lastName, firstName, className, teacher, tt, amenagement
@@ -2282,7 +2257,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
       table.style.zoom = '';
       // Chaque champ prend la largeur de la plus longue valeur de sa colonne
       const ctx = document.createElement('canvas').getContext('2d');
-      [2, 3, 4, 5].forEach(n => {
+      [2, 3, 4, 5, 7].forEach(n => {
         const champs = [...table.querySelectorAll('tbody td:nth-child(' + n + ') input')];
         if (!champs.length) return;
         const st = getComputedStyle(champs[0]);
@@ -4043,7 +4018,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
           className: document.getElementById('stu-class').value.trim(),
           teacher: document.getElementById('stu-teacher').value.trim(),
           tt: document.getElementById('stu-tt').checked,
-          amenagement: document.getElementById('stu-amenagement').value
+          amenagement: document.getElementById('stu-amenagement').value.trim()
         });
         e.target.reset();
         saveData();
