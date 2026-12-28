@@ -13,3 +13,4 @@
 - 1.10 (28/12/2026) : liste des élèves sur toute la largeur ; sujet ECE toujours en liste déroulante (exception en violet, sans étiquette) ; « Enseignant habituel ».
 - 1.11 (28/12/2026) : tri de la liste des élèves par clic sur les en-têtes (par nom par défaut).
 - 1.12 (28/12/2026) : polices un peu plus petites.
+- 1.13 (28/12/2026) : les exceptions de sujet par élève apparaissent dans les feuilles de route des enseignants.

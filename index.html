@@ -136,7 +136,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
         </div>
         <div>
           <h1 class="text-lg font-bold text-slate-900 leading-tight">ECE Plan</h1>
-          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.12</p>
+          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.13</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -3155,17 +3155,19 @@ html body table thead th{font-family:inherit;color:#3b2b30}
                           <td class="px-3 py-2">${(() => {
                             const exSub = getExaminerSubjectForSlot(ex, r.slot.index);
                             const assignedSub = r.assignment && r.assignment.subject ? getSubjectByCode(r.assignment.subject) : null;
-                            const chosen = exSub || assignedSub;
+                            const exception = estException(r.assignment);
+                            const chosen = exception ? assignedSub : (exSub || assignedSub);
+                            const repere = exception ? '<span class="ece-exception inline-block mr-1 px-1.5 rounded font-bold">★ Exception</span>' : '';
                             if (!chosen) {
                               const code = (r.assignment && r.assignment.subject || '').trim();
-                              return code ? escapeHTML(code) : '—';
+                              return repere + (code ? escapeHTML(code) : '—');
                             }
                             const code = (chosen.code || '').trim();
                             const title = (chosen.title || '').trim();
                             if (code && title && code.toLowerCase() !== title.toLowerCase()) {
-                              return `<span class="font-mono font-semibold text-slate-800">${escapeHTML(code)}</span> — ${escapeHTML(title)}`;
+                              return `${repere}<span class="font-mono font-semibold text-slate-800">${escapeHTML(code)}</span> — ${escapeHTML(title)}`;
                             }
-                            return escapeHTML(code || title || '—');
+                            return repere + escapeHTML(code || title || '—');
                           })()}</td>
                           <td class="px-3 py-2">
                             ${r.student.tt ? '<span class="px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded font-medium mr-1">TT</span>' : ''}
