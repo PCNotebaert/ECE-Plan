@@ -136,7 +136,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
         </div>
         <div>
           <h1 class="text-lg font-bold text-slate-900 leading-tight">ECE Plan</h1>
-          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.13</p>
+          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.14</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -1575,8 +1575,8 @@ html body table thead th{font-family:inherit;color:#3b2b30}
                 if (!a) return '<select disabled title="Élève non placé dans le planning" class="liste-sujet text-xs px-1.5 py-1 rounded-md border border-slate-300 text-slate-400"><option>Non placé</option></select>';
                 const mismatch = code ? isSubjectLabMismatch(a, getExaminerById(a.examinerId)) : false;
                 const connus = (state.subjects || []).some(sub => sub.code === code);
-                const options = (state.subjects || []).map(sub => `<option value="${escapeHTML(sub.code)}" ${sub.code === code ? 'selected' : ''}>${escapeHTML(sub.title)} (${escapeHTML(sub.code)})</option>`).join('')
-                  + (code && !connus ? `<option value="${escapeHTML(code)}" selected>${escapeHTML(code)}</option>` : '');
+                const options = (state.subjects || []).map(sub => `<option value="${escapeHTML(sub.code)}" ${sub.code === code ? 'selected' : ''}>${exception && sub.code === code ? '★ Exception : ' : ''}${escapeHTML(sub.title)} (${escapeHTML(sub.code)})</option>`).join('')
+                  + (code && !connus ? `<option value="${escapeHTML(code)}" selected>${exception ? '★ Exception : ' : ''}${escapeHTML(code)}</option>` : '');
                 const teinte = exception ? 'ece-exception font-semibold'
                   : (mismatch ? 'bg-amber-50 border-amber-300 text-amber-900' : (code ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-white border-slate-300'));
                 const info = exception ? 'Exception : sujet propre à cet élève' : (mismatch ? '⚠ Sujet d’un autre laboratoire' : 'Sujet de l’élève');
