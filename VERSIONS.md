@@ -6,3 +6,5 @@
 - 1.3 (28/12/2026) : largeur des colonnes selon le contenu (égale à contenu égal, double pour 2 examinateurs, réduite pour un labo vide).
 - 1.4 (28/12/2026) : les étiquettes « TT » et « Prof ! » ne se coupent plus.
 - 1.5 (28/12/2026) : le planning matriciel tient toujours dans la largeur de la fenêtre (plus d'ascenseur horizontal) ; colonnes et polices réduites ensemble si nécessaire.
+- 1.6 (28/12/2026) : « Déposer sujet » reste sur une ligne ; liste des élèves sur toute la largeur.
+- 1.7 (28/12/2026) : la liste des élèves reprend les sujets affectés dans le planning matriciel.
