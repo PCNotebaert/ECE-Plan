@@ -136,7 +136,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
         </div>
         <div>
           <h1 class="text-lg font-bold text-slate-900 leading-tight">ECE Plan</h1>
-          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.24</p>
+          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.25</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -1723,6 +1723,15 @@ html body table thead th{font-family:inherit;color:#3b2b30}
           });
 
           const labsSet = new Set();
+          // Ligne « Convocation » (onglet Enseignants ou Sujets) : un laboratoire seul suivi de ce mot
+          let labConvocation = '';
+          function lireConvocation(r) {
+            const cellules = Object.values(r || {}).map(v => String(v ?? '').trim());
+            const marque = cellules.find(v => stripAccents(v).includes('convocation'));
+            if (!marque) return;
+            const lab = String(getField(r, ['laboratoire', 'labo', 'salle']) || '').replace(/convocation/ig, '').replace(/^[\s:–-]+|[\s:–-]+$/g, '');
+            if (lab) labConvocation = lab;
+          }
           let parsedEx = [];
           let parsedSub = [];
           let parsedStu = [];
@@ -1731,7 +1740,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
             const rows = XLSX.utils.sheet_to_json(wsExaminers, { defval: '' });
             rows.forEach((r, idx) => {
               const name = String(getField(r, ['nom', 'examinateur', 'enseignant', 'prof'], 0) || '').trim();
-              if (!name) return;
+              if (!name) { lireConvocation(r); return; }
               const lab = String(getField(r, ['laboratoire', 'labo', 'salle'], 1) || 'Labo 1').trim();
               const capRaw = getField(r, ['capacite', 'capacité', 'eleves/creneau', 'élèves/créneau', 'places'], 2);
               const cap = Math.max(1, parseInt(capRaw, 10) || 2);
@@ -1744,7 +1753,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
             const rows = XLSX.utils.sheet_to_json(wsSubjects, { defval: '' });
             rows.forEach((r, idx) => {
               const code = String(getField(r, ['code', 'numero', 'num', 'id'], 0) || '').trim();
-              if (!code) return;
+              if (!code) { lireConvocation(r); return; }
               const title = String(getField(r, ['intitule', 'intitulé', 'titre', 'libelle', 'sujet'], 1) || code).trim();
               const theme = String(getField(r, ['theme', 'thème', 'domaine'], 2) || '').trim();
               const lab = String(getField(r, ['laboratoire', 'labo', 'salle'], 3) || '').trim();
@@ -1792,6 +1801,11 @@ html body table thead th{font-family:inherit;color:#3b2b30}
 
           if (labsSet.size === 0 && parsedEx.length === 0) {
             labsSet.add('Labo 1');
+          }
+          if (labConvocation) {
+            const existant = [...labsSet].find(l => normalizeName(l) === normalizeName(labConvocation));
+            if (!existant) labsSet.add(labConvocation);
+            baseConfig.convocLab = existant || labConvocation;
           }
 
           // Écrasement complet de l'état précédent par le fichier Excel
@@ -3760,16 +3774,19 @@ html body table thead th{font-family:inherit;color:#3b2b30}
         const l = getSubjectSlotIndices(sub).map(i => i + 1);
         return l.length === 0 ? '' : (l.length === 1 ? l[0] : l.join(','));
       };
+      const convoc = String((state.config && state.config.convocLab) || '').trim();
       const feuilles = [
         { nom: 'Elèves', style: 'TableStyleMedium1', largeurs: [17.4, 13.2, 9, 19, 12],
           colonnes: ['Nom', 'Prénom', 'Classe', 'Enseignant habituel', 'Tiers-Temps'],
           lignes: state.students.map(s => [s.lastName || '', s.firstName || '', s.className || '', s.teacher || '', s.tt ? 'Oui' : 'Non']) },
         { nom: 'Enseignants', style: 'TableStyleMedium1', largeurs: [18, 14, 11],
           colonnes: ['Nom', 'Laboratoire', 'Capacité'],
-          lignes: state.examiners.map(e => [e.name || '', e.lab || '', Math.max(1, Number(e.capacity) || 1)]) },
+          lignes: state.examiners.map(e => [e.name || '', e.lab || '', Math.max(1, Number(e.capacity) || 1)])
+            .concat(convoc ? [['', convoc, 'Convocation']] : []) },
         { nom: 'Sujets', style: 'TableStyleMedium8', largeurs: [10, 34, 12, 18, 11],
           colonnes: ['Code', 'Intitulé', 'Thème', 'Laboratoire', 'Créneaux'],
-          lignes: (state.subjects || []).map(s => [s.code || '', s.title || '', s.theme || '', getSubjectLabs(s).join(' | '), creneaux(s)]) }
+          lignes: (state.subjects || []).map(s => [s.code || '', s.title || '', s.theme || '', getSubjectLabs(s).join(' | '), creneaux(s)])
+            .concat(convoc ? [['', '', '', convoc, 'Convocation']] : []) }
       ];
 
       const wb = XLSX.utils.book_new();
