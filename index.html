@@ -136,7 +136,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
         </div>
         <div>
           <h1 class="text-lg font-bold text-slate-900 leading-tight">ECE Plan</h1>
-          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.20</p>
+          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.21</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -199,8 +199,16 @@ html body table thead th{font-family:inherit;color:#3b2b30}
         if (targetPanel) targetPanel.classList.remove('hidden');
         var targetBtn = document.querySelector('.tab-btn[data-tab="' + tabId + '"]');
         if (targetBtn) targetBtn.classList.add('active');
+        try { sessionStorage.setItem('ece_onglet', tabId); } catch (e) {}
       }
       window.__eceSwitchTab = switchTabFallback;
+      // Après un rechargement, revenir sur l'onglet qui était ouvert
+      window.addEventListener('load', function () {
+        var onglet = '';
+        try { onglet = sessionStorage.getItem('ece_onglet') || ''; } catch (e) {}
+        var bouton = onglet && document.querySelector('.tab-btn[data-tab="' + onglet + '"]');
+        if (bouton) bouton.click();
+      });
       // Gestion assurée par onclick direct sur .tab-btn et switchTab()
     })();
   </script>
