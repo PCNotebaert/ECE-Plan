@@ -136,7 +136,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
         </div>
         <div>
           <h1 class="text-lg font-bold text-slate-900 leading-tight">ECE Plan</h1>
-          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.17</p>
+          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.18</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -614,15 +614,18 @@ html body table thead th{font-family:inherit;color:#3b2b30}
                 <input type="text" id="sub-title" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-sm" placeholder="Dosage conductimétrique" />
               </div>
             </div>
-            <div class="grid grid-cols-2 gap-2">
+            <div>
               <div>
                 <label class="block text-xs text-slate-600 mb-1">Thème / domaine</label>
                 <input type="text" id="sub-theme" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-sm" placeholder="Chimie / Physique" />
               </div>
-              <div>
-                <label class="block text-xs text-slate-600 mb-1">Labo conseillé</label>
-                <input type="text" id="sub-lab" list="labs-names-list" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-sm" placeholder="Labo Chimie 1" />
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs text-slate-600">Labos associés (cases à cocher)</label>
+                <button type="button" onclick="clearSubLabCheckboxes()" class="text-[11px] text-slate-500 hover:text-slate-700">Tout décocher</button>
               </div>
+              <div id="sub-lab-checkboxes" class="flex flex-wrap gap-1.5 p-2 rounded-lg border border-slate-200 bg-slate-50"></div>
             </div>
             <div>
               <div class="flex items-center justify-between mb-1">
@@ -642,7 +645,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
           <h2 class="text-base font-semibold text-slate-900 mb-1">Import rapide de sujets ECE (CSV / Copier-coller Excel)</h2>
           <p class="text-xs text-slate-500 mb-3">
             Colonnes reconnues (séparateur <code class="bg-slate-100 px-1 rounded">;</code>, <code class="bg-slate-100 px-1 rounded">,</code> ou tabulation) :
-            <strong>Code ; Intitulé ; Thème ; Labo conseillé ; Créneaux (optionnel, ex. 1,2 ou Créneau 1 | Créneau 2 ; vide = tous)</strong>.
+            <strong>Code ; Intitulé ; Thème ; Labo(s) (ex. Labo 1 | Labo 2) ; Créneaux (optionnel, ex. 1,2 ou Créneau 1 | Créneau 2 ; vide = tous)</strong>.
           </p>
           <textarea id="import-subjects-text" rows="4" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-mono focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Code;Intitulé;Thème;Labo;Créneaux&#10;PC-01;Suivi cinétique par spectrophotométrie;Chimie;Labo Chimie 1;1,2&#10;PC-02;Diffraction et interférences laser;Physique;Labo Physique 1;3"></textarea>
           <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -670,7 +673,11 @@ html body table thead th{font-family:inherit;color:#3b2b30}
           <div class="flex flex-wrap items-center gap-2">
             <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-300 text-xs font-semibold text-blue-800 cursor-pointer">
               <input type="checkbox" id="bank-select-all-subjects" onchange="toggleSelectAllBankSubjects(this.checked)" class="rounded text-blue-600" />
-              Sélectionner tout
+              Tous les créneaux
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-300 text-xs font-semibold text-blue-800 cursor-pointer">
+              <input type="checkbox" id="bank-select-all-labs" onchange="toggleSelectAllBankLabs(this.checked)" class="rounded text-blue-600" />
+              Tous les labos
             </label>
             <button type="button" onclick="clearAllSubjectAssignments()" class="px-2.5 py-1 text-xs border border-slate-300 rounded-lg hover:bg-slate-50 text-slate-600">
               Vider les sujets affectés
@@ -2249,7 +2256,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
                   const sub = getExaminerSubjectForSlot(ex, slot.index);
                   const selectedCode = sub ? sub.code : '';
                   const labNorm = normalizeName(lab);
-                  const labSubjectsForSelect = subjectsList.filter(s => !s.lab || normalizeName(s.lab) === labNorm);
+                  const labSubjectsForSelect = subjectsList.filter(s => !getSubjectLabs(s).length || subjectHasLab(s, labNorm));
                   const baseList = labSubjectsForSelect.length > 0 ? labSubjectsForSelect : subjectsList;
                   const selectList = (selectedCode && !baseList.some(s => s.code === selectedCode))
                     ? [getSubjectByCode(selectedCode) || { code: selectedCode, title: selectedCode }, ...baseList]
@@ -2557,6 +2564,69 @@ html body table thead th{font-family:inherit;color:#3b2b30}
       boxes.forEach(b => { b.checked = false; });
     }
 
+    function getSubjectLabs(sub) {
+      if (!sub) return [];
+      const list = Array.isArray(sub.labs) ? sub.labs : String(sub.lab || '').split('|');
+      return list.map(l => String(l).trim()).filter(Boolean);
+    }
+
+    // normalisé vide : ne correspond qu'aux sujets sans labo
+    function subjectHasLab(sub, labNorm) {
+      const labs = getSubjectLabs(sub);
+      return labNorm ? labs.some(l => normalizeName(l) === labNorm) : labs.length === 0;
+    }
+
+    function setSubjectLabs(sub, labs) {
+      sub.labs = labs;
+      sub.lab = labs.join(' | ');
+    }
+
+    function getAllLabNames() {
+      const convoc = normalizeName((state.config && state.config.convocLab) || '');
+      const seen = new Map();
+      const add = name => {
+        const label = String(name || '').trim();
+        const key = normalizeName(label);
+        if (label && key !== convoc && !seen.has(key)) seen.set(key, label);
+      };
+      (state.labs || []).forEach(add);
+      (state.examiners || []).forEach(ex => add(ex.lab));
+      (state.subjects || []).forEach(s => getSubjectLabs(s).forEach(add));
+      return [...seen.values()].sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
+    }
+
+    function toggleSubjectLabCheckbox(subjectId, labName, checked) {
+      const sub = (state.subjects || []).find(x => x.id === subjectId);
+      if (!sub) return;
+      const key = normalizeName(labName);
+      const labs = getSubjectLabs(sub).filter(l => normalizeName(l) !== key);
+      if (checked) labs.push(labName);
+      setSubjectLabs(sub, labs.sort((a, b) => a.localeCompare(b, 'fr', { numeric: true })));
+      saveData();
+      renderAll();
+    }
+
+    function toggleSelectAllBankLabs(checked) {
+      const all = getAllLabNames();
+      (state.subjects || []).forEach(sub => setSubjectLabs(sub, checked ? [...all] : []));
+      saveData();
+      renderAll();
+    }
+
+    function toggleAllSubLabCheckboxes(checked) {
+      document.querySelectorAll('#sub-lab-checkboxes input[data-lab-box="1"]').forEach(b => { b.checked = Boolean(checked); });
+    }
+
+    function syncSelectAllSubLabCheckbox() {
+      const boxes = [...document.querySelectorAll('#sub-lab-checkboxes input[data-lab-box="1"]')];
+      const selectAll = document.getElementById('sub-lab-select-all');
+      if (selectAll && boxes.length > 0) selectAll.checked = boxes.every(b => b.checked);
+    }
+
+    function clearSubLabCheckboxes() {
+      document.querySelectorAll('#sub-lab-checkboxes input[type="checkbox"]').forEach(b => { b.checked = false; });
+    }
+
     function toggleSubjectSlotCheckbox(subjectId, slotIdx, checked) {
       const sub = (state.subjects || []).find(x => x.id === subjectId);
       if (!sub) return;
@@ -2588,11 +2658,11 @@ html body table thead th{font-family:inherit;color:#3b2b30}
     function isSubjectLabMismatch(assignment, examiner) {
       if (!assignment || !assignment.subject || !examiner) return false;
       const sub = getSubjectByCode(assignment.subject);
-      if (!sub || !sub.lab) return false;
+      if (!sub || !getSubjectLabs(sub).length) return false;
       const effectiveLab = assignment && assignment.slotIndex !== undefined
         ? getExaminerLabForSlot(examiner, assignment.slotIndex)
         : examiner.lab;
-      return normalizeName(sub.lab) !== normalizeName(effectiveLab);
+      return !subjectHasLab(sub, normalizeName(effectiveLab));
     }
 
     function getLabSubjectsForSlot(labName, slotIndex) {
@@ -2600,7 +2670,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
       const subjects = state.subjects || [];
       if (!targetLab || !subjects.length) return [];
       const slotStr = String(Number(slotIndex));
-      const labSubjects = subjects.filter(sub => normalizeName(sub.lab || '') === targetLab);
+      const labSubjects = subjects.filter(sub => subjectHasLab(sub, targetLab));
       if (labSubjects.length === 0) return [];
       const slotFiltered = labSubjects.filter(sub => subjectMatchesSlot(sub, slotStr));
       return slotFiltered.length > 0 ? slotFiltered : labSubjects;
@@ -2632,7 +2702,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
             const manualCode = getExaminerSlotSubjectCode(ex.id, slot.index);
             const manualSub = manualCode ? getSubjectByCode(manualCode) : null;
             // Respecter un choix manuel uniquement s'il appartient bien à ce laboratoire (ou n'a pas de labo)
-            if (manualSub && (!manualSub.lab || normalizeName(manualSub.lab) === labKey)) {
+            if (manualSub && (!getSubjectLabs(manualSub).length || subjectHasLab(manualSub, labKey))) {
               map[key] = manualSub;
               return;
             }
@@ -2654,13 +2724,13 @@ html body table thead th{font-family:inherit;color:#3b2b30}
 
       if (targetLab) {
         const slotLabMatches = subjects.filter(sub =>
-          normalizeName(sub.lab || '') === targetLab && subjectMatchesSlot(sub, slotStr)
+          subjectHasLab(sub, targetLab) && subjectMatchesSlot(sub, slotStr)
         );
         if (slotLabMatches.length > 0) {
           const idx = slots.length > 0 ? (Number(slotIndex) % slotLabMatches.length) : 0;
           return slotLabMatches[idx];
         }
-        const labMatches = subjects.filter(sub => normalizeName(sub.lab || '') === targetLab);
+        const labMatches = subjects.filter(sub => subjectHasLab(sub, targetLab));
         if (labMatches.length > 0) {
           const idx = slots.length > 0 ? (Number(slotIndex) % labMatches.length) : 0;
           return labMatches[idx];
@@ -2757,7 +2827,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
       state.examiners.forEach(ex => {
         const exLab = normalizeName(ex.lab || '');
         const labMatches = exLab
-          ? state.subjects.filter(sub => normalizeName(sub.lab) === exLab)
+          ? state.subjects.filter(sub => subjectHasLab(sub, exLab))
           : [];
         const pool = labMatches.length > 0 ? labMatches : state.subjects;
         const key = exLab || '__all__';
@@ -2841,9 +2911,9 @@ html body table thead th{font-family:inherit;color:#3b2b30}
 
         Object.entries(exByLab).forEach(([labKey, group]) => {
           const labSlotPool = subjects.filter(sub =>
-            normalizeName(sub.lab || '') === labKey && subjectMatchesSlot(sub, slotStr)
+            subjectHasLab(sub, labKey) && subjectMatchesSlot(sub, slotStr)
           );
-          const labAllPool = subjects.filter(sub => normalizeName(sub.lab || '') === labKey);
+          const labAllPool = subjects.filter(sub => subjectHasLab(sub, labKey));
           const labPool = labSlotPool.length > 0 ? labSlotPool : labAllPool;
 
           const labTaken = new Set();
@@ -2971,6 +3041,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
           code,
           title: cols[1] || code,
           theme: cols[2] || '',
+          labs: (cols[3] || '').split('|').map(l => l.trim()).filter(Boolean),
           lab: cols[3] || '',
           slotIndex: slotIndices.length === 1 ? String(slotIndices[0]) : (slotIndices.length > 1 ? String(slotIndices[0]) : ''),
           slotIndices: slotIndices
@@ -3020,6 +3091,19 @@ html body table thead th{font-family:inherit;color:#3b2b30}
         }).join('');
       }
 
+      const labNames = getAllLabNames();
+      const labBoxesWrap = document.getElementById('sub-lab-checkboxes');
+      if (labBoxesWrap) {
+        const prev = new Set([...labBoxesWrap.querySelectorAll('input[data-lab-box="1"]:checked')].map(i => i.value));
+        const all = labNames.length > 0 && labNames.every(l => prev.has(l));
+        labBoxesWrap.innerHTML = `<label class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-50 border border-blue-300 text-[11px] font-semibold text-blue-800 cursor-pointer"><input type="checkbox" id="sub-lab-select-all" ${all ? 'checked' : ''} onchange="toggleAllSubLabCheckboxes(this.checked)" class="rounded text-blue-600" />Sélectionner tout</label>`
+          + labNames.map(l => `<label class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-slate-300 text-[11px] text-slate-700 cursor-pointer"><input type="checkbox" data-lab-box="1" value="${escapeHTML(l)}" ${prev.has(l) ? 'checked' : ''} onchange="syncSelectAllSubLabCheckbox()" class="rounded text-blue-600" />${escapeHTML(l)}</label>`).join('');
+      }
+      const bankLabsEl = document.getElementById('bank-select-all-labs');
+      if (bankLabsEl) {
+        bankLabsEl.checked = labNames.length > 0 && subjects.length > 0 && subjects.every(sub => labNames.every(l => subjectHasLab(sub, normalizeName(l))));
+      }
+
       const visibleSubjects = subjects;
       const bankSelectAllEl = document.getElementById('bank-select-all-subjects');
       if (bankSelectAllEl) {
@@ -3041,6 +3125,10 @@ html body table thead th{font-family:inherit;color:#3b2b30}
             const checked = subSlotIndices.includes(sl.index) ? 'checked' : '';
             return `<label class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] text-slate-700 cursor-pointer"><input type="checkbox" ${checked} onchange="toggleSubjectSlotCheckbox('${sub.id}', ${sl.index}, this.checked)" class="rounded text-blue-600" />${sl.label}</label>`;
           }).join('');
+          const labChecks = labNames.map((l, i) => {
+            const checked = subjectHasLab(sub, normalizeName(l)) ? 'checked' : '';
+            return `<label class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] text-slate-700 cursor-pointer"><input type="checkbox" data-lab-index="${i}" ${checked} onchange="toggleSubjectLabCheckbox('${sub.id}', getAllLabNames()[${i}], this.checked)" class="rounded text-blue-600" />${escapeHTML(l)}</label>`;
+          }).join('');
           return `
             <div
               draggable="true"
@@ -3060,8 +3148,11 @@ html body table thead th{font-family:inherit;color:#3b2b30}
               <div class="flex flex-wrap gap-1 pt-1 border-t border-emerald-100" onmousedown="event.stopPropagation()" draggable="false">
                 ${slotChecks}
               </div>
+              <div class="flex flex-wrap gap-1 pt-1 border-t border-emerald-100" onmousedown="event.stopPropagation()" draggable="false">
+                ${labChecks}
+              </div>
               <div class="flex items-center justify-between gap-2 text-[11px] text-slate-600">
-                <span class="truncate">${escapeHTML(sub.theme || '—')}${sub.lab ? ' • ' + escapeHTML(sub.lab) : ''}</span>
+                <span class="truncate">${escapeHTML(sub.theme || '—')}</span>
               </div>
               <div class="text-[10px] font-medium text-emerald-800 text-right">${usageCount[sub.code] || 0} élève(s)</div>
             </div>
@@ -3656,7 +3747,10 @@ html body table thead th{font-family:inherit;color:#3b2b30}
           code: document.getElementById('sub-code').value.trim(),
           title: document.getElementById('sub-title').value.trim(),
           theme: document.getElementById('sub-theme').value.trim(),
-          lab: document.getElementById('sub-lab').value.trim(),
+          ...(() => {
+            const labs = [...document.querySelectorAll('#sub-lab-checkboxes input[data-lab-box="1"]:checked')].map(i => i.value);
+            return { labs, lab: labs.join(' | ') };
+          })(),
           slotIndex: finalSlots.length > 0 ? String(finalSlots[0]) : '',
           slotIndices: finalSlots
         });
