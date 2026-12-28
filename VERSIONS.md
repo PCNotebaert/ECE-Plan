@@ -22,3 +22,4 @@
 - 1.19 (28/12/2026) : planning matriciel, plusieurs TP possibles sur une même case (« + Ajouter un TP ») ; élèves répartis entre ces TP, code du TP sur chaque carte, clic pour changer.
 - 1.20 (28/12/2026) : une fois les TP affectés, un enseignant ajouté reçoit automatiquement le TP de son labo que les autres n'ont pas encore (aussi quand le TP est ajouté après lui) ; un TP retiré à la main n'est pas remis.
 - 1.21 (28/12/2026) : après un rechargement de la page, on reste sur l'onglet ouvert.
+- 1.22 (28/12/2026) : planning matriciel, bouton « Remettre à zéro » (désaffecte les élèves et retire les TP, après confirmation).

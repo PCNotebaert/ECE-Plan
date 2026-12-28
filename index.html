@@ -136,7 +136,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
         </div>
         <div>
           <h1 class="text-lg font-bold text-slate-900 leading-tight">ECE Plan</h1>
-          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.21</p>
+          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.22</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -574,7 +574,10 @@ html body table thead th{font-family:inherit;color:#3b2b30}
           <h2 class="text-base font-semibold text-slate-900 whitespace-nowrap">Planning matriciel</h2>
           <div id="schedule-unassigned-bar"></div>
           <div id="schedule-slot-mismatch-banner" class="hidden min-w-0 px-2 py-0.5 rounded-full border border-amber-300 bg-amber-50 text-[11px] font-medium text-amber-900 truncate"></div>
-          <button type="button" onclick="assignMissingExaminerSubjects()" class="ml-auto px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-lg shadow-sm transition whitespace-nowrap shrink-0">
+          <button type="button" onclick="remettreAZeroPlanning()" title="Désaffecter tous les élèves et retirer tous les TP" class="ml-auto px-3 py-1.5 bg-white hover:bg-red-50 text-red-700 border border-red-300 text-xs font-medium rounded-lg shadow-sm transition whitespace-nowrap shrink-0">
+            ↺ Remettre à zéro
+          </button>
+          <button type="button" onclick="assignMissingExaminerSubjects()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-lg shadow-sm transition whitespace-nowrap shrink-0">
             🧪 Affecter les TPs
           </button>
         </div>
@@ -2553,6 +2556,18 @@ html body table thead th{font-family:inherit;color:#3b2b30}
         sub.slotIndices = checked ? [...allSlotIndices] : [];
         sub.slotIndex = checked && allSlotIndices.length > 0 ? String(allSlotIndices[0]) : '';
       });
+      saveData();
+      renderAll();
+    }
+
+    function remettreAZeroPlanning() {
+      if (!confirm('Remettre le planning à zéro ?\n\nTous les élèves seront désaffectés et tous les TP retirés (exceptions comprises). Les élèves, enseignants, labos et sujets sont conservés.')) return;
+      state.assignments = {};
+      state.slotExaminerSubjects = {};
+      state.slotExaminerExtra = {};
+      state.labSlotSubjects = {};
+      state.movedExaminerSlots = {};
+      scheduleSlotMismatchNotice = '';
       saveData();
       renderAll();
     }
