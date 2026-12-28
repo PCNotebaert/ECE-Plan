@@ -17,3 +17,4 @@
 - 1.14 (28/12/2026) : dans l'onglet Élèves, la liste déroulante affiche « ★ Exception : » devant le sujet propre à un élève.
 - 1.15 (28/12/2026) : planning matriciel, capacité indiquée en nombre d'élèves par créneau (sans « Cap. »).
 - 1.16 (28/12/2026) : la répartition automatique place aussi les élèves en tiers-temps quand il n'y a qu'un créneau ou que le dernier créneau ne leur est pas réservé.
+- 1.17 (28/12/2026) : en-tête du planning matriciel réorganisé ; l'état des affectations est une pastille à côté du titre, le bouton « Affecter les TPs » reste à droite.
