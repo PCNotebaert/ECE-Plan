@@ -9,3 +9,4 @@
 - 1.6 (28/12/2026) : « Déposer sujet » reste sur une ligne ; liste des élèves sur toute la largeur.
 - 1.7 (28/12/2026) : la liste des élèves reprend les sujets affectés dans le planning matriciel.
 - 1.8 (28/12/2026) : liste des élèves : titre du sujet lisible, créneau et enseignant sur deux lignes, sans ascenseur horizontal.
+- 1.9 (28/12/2026) : liste des élèves aux colonnes les plus étroites possible ; liste déroulante des sujets quand aucun n'est affecté ; sujet choisi = exception signalée dans le planning matriciel.
