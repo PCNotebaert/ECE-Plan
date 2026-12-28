@@ -136,7 +136,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
         </div>
         <div>
           <h1 class="text-lg font-bold text-slate-900 leading-tight">ECE Plan</h1>
-          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.23</p>
+          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.24</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -144,8 +144,8 @@ html body table thead th{font-family:inherit;color:#3b2b30}
           📊 Import Excel (.xlsx)
           <input type="file" id="excel-file-input" accept=".xlsx,.xls,.ods" class="hidden" onchange="handleExcelImport(event)" />
         </label>
-        <button onclick="exportCSV()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg shadow-sm transition">
-          📥 Export CSV (Excel)
+        <button onclick="exportExcel()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg shadow-sm transition">
+          📥 Export Excel (.xlsx)
         </button>
         <button onclick="printCurrentView()" class="px-3 py-2 bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium rounded-lg shadow-sm transition">
           🖨️ Imprimer / PDF
@@ -1750,13 +1750,15 @@ html body table thead th{font-family:inherit;color:#3b2b30}
               const lab = String(getField(r, ['laboratoire', 'labo', 'salle'], 3) || '').trim();
               const rawSlots = getField(r, ['creneaux', 'créneaux', 'creneau', 'créneau', 'slots'], 4);
               const slotIndices = parseExcelSlotIndices(rawSlots);
-              if (lab) labsSet.add(lab);
+              const labsSujet = lab.split('|').map(l => l.trim()).filter(Boolean);
+              labsSujet.forEach(l => labsSet.add(l));
               parsedSub.push({
                 id: 'sub_' + Date.now() + '_' + idx,
                 code,
                 title,
                 theme,
                 lab,
+                labs: labsSujet,
                 slotIndex: slotIndices.length > 0 ? String(slotIndices[0]) : '',
                 slotIndices
               });
@@ -3752,44 +3754,71 @@ html body table thead th{font-family:inherit;color:#3b2b30}
       renderAll();
     }
 
-    // Export CSV compatible Excel (UTF-8 avec BOM)
-    function exportCSV() {
-      const slots = computeSlots();
-      const headers = ['Nom', 'Prénom', 'Classe', 'Enseignant habituel', 'Tiers-Temps', 'Date', 'Créneau', 'Heure convocation', 'Début épreuve', 'Fin épreuve', 'Examinateur', 'Laboratoire', 'Sujet', 'Conflit'];
-      const lines = [headers.join(';')];
+    // Export Excel : mêmes onglets et mêmes colonnes que le classeur d'import « Planification ECE »
+    function construireClasseurECE() {
+      const creneaux = sub => {
+        const l = getSubjectSlotIndices(sub).map(i => i + 1);
+        return l.length === 0 ? '' : (l.length === 1 ? l[0] : l.join(','));
+      };
+      const feuilles = [
+        { nom: 'Elèves', style: 'TableStyleMedium1', largeurs: [17.4, 13.2, 9, 19, 12],
+          colonnes: ['Nom', 'Prénom', 'Classe', 'Enseignant habituel', 'Tiers-Temps'],
+          lignes: state.students.map(s => [s.lastName || '', s.firstName || '', s.className || '', s.teacher || '', s.tt ? 'Oui' : 'Non']) },
+        { nom: 'Enseignants', style: 'TableStyleMedium1', largeurs: [18, 14, 11],
+          colonnes: ['Nom', 'Laboratoire', 'Capacité'],
+          lignes: state.examiners.map(e => [e.name || '', e.lab || '', Math.max(1, Number(e.capacity) || 1)]) },
+        { nom: 'Sujets', style: 'TableStyleMedium8', largeurs: [10, 34, 12, 18, 11],
+          colonnes: ['Code', 'Intitulé', 'Thème', 'Laboratoire', 'Créneaux'],
+          lignes: (state.subjects || []).map(s => [s.code || '', s.title || '', s.theme || '', getSubjectLabs(s).join(' | '), creneaux(s)]) }
+      ];
 
-      state.students.forEach(s => {
-        const a = state.assignments[s.id];
-        const slot = a && a.slotIndex < slots.length ? slots[a.slotIndex] : null;
-        const ex = a ? getExaminerById(a.examinerId) : null;
-        const conflict = isTeacherConflict(s, ex) ? 'OUI' : 'NON';
-        lines.push([
-          s.lastName,
-          s.firstName,
-          s.className,
-          s.teacher,
-          s.tt ? 'Oui' : 'Non',
-          state.config.date,
-          slot ? slot.label : '',
-          slot ? slot.convocTime : '',
-          slot ? slot.startTime : '',
-          slot ? getStudentEndTime(slot, s) : '',
-          ex ? ex.name : '',
-          ex && slot ? getExaminerLabForSlot(ex, slot.index) : (ex ? ex.lab : ''),
-          a ? (a.subject || '') : '',
-          conflict
-        ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'));
+      const wb = XLSX.utils.book_new();
+      feuilles.forEach(f => {
+        const ws = XLSX.utils.aoa_to_sheet([f.colonnes, ...f.lignes]);
+        ws['!cols'] = f.largeurs.map(w => ({ wch: w }));
+        XLSX.utils.book_append_sheet(wb, ws, f.nom);
       });
 
-      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      // Ajout des tableaux Excel (en-têtes filtrables et lignes alternées), que SheetJS n'écrit pas
+      const zip = XLSX.CFB.read(new Uint8Array(XLSX.write(wb, { type: 'array', bookType: 'xlsx', bookSST: true })), { type: 'array' });
+      const chemin = nom => zip.FullPaths.findIndex(p => p.endsWith('/' + nom));
+      const lire = nom => new TextDecoder().decode(new Uint8Array(zip.FileIndex[chemin(nom)].content));
+      const ecrire = (nom, texte) => {
+        const octets = new TextEncoder().encode(texte);
+        const i = chemin(nom);
+        if (i < 0) XLSX.CFB.utils.cfb_add(zip, '/' + nom, octets);
+        else { zip.FileIndex[i].content = octets; zip.FileIndex[i].size = octets.length; }
+      };
+      const entete = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+      let types = '';
+      feuilles.forEach((f, i) => {
+        const n = i + 1;
+        const ref = 'A1:' + XLSX.utils.encode_col(f.colonnes.length - 1) + Math.max(2, f.lignes.length + 1);
+        ecrire(`xl/tables/table${n}.xml`, `${entete}<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" id="${n}" name="Tableau${n}" displayName="Tableau${n}" ref="${ref}" totalsRowShown="0"><autoFilter ref="${ref}"/><tableColumns count="${f.colonnes.length}">${f.colonnes.map((c, k) => `<tableColumn id="${k + 1}" name="${escapeHTML(c)}"/>`).join('')}</tableColumns><tableStyleInfo name="${f.style}" showFirstColumn="0" showLastColumn="0" showRowStripes="1" showColumnStripes="0"/></table>`);
+        ecrire(`xl/worksheets/_rels/sheet${n}.xml.rels`, `${entete}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/table" Target="../tables/table${n}.xml"/></Relationships>`);
+        let feuille = lire(`xl/worksheets/sheet${n}.xml`);
+        if (!feuille.includes('xmlns:r=')) feuille = feuille.replace('<worksheet ', '<worksheet xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ');
+        ecrire(`xl/worksheets/sheet${n}.xml`, feuille.replace('</worksheet>', '<tableParts count="1"><tablePart r:id="rId1"/></tableParts></worksheet>'));
+        types += `<Override PartName="/xl/tables/table${n}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml"/>`;
+      });
+      ecrire('[Content_Types].xml', lire('[Content_Types].xml').replace('</Types>', types + '</Types>'));
+      return XLSX.CFB.write(zip, { fileType: 'zip', type: 'array' });
+    }
+
+    function exportExcel() {
+      if (typeof XLSX === 'undefined') {
+        alert('Bibliothèque Excel (SheetJS) non chargée. Vérifiez la connexion internet.');
+        return;
+      }
+      const blob = new Blob([new Uint8Array(construireClasseurECE())], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `ECE_Planning_${state.config.date || 'export'}.csv`;
+      link.download = 'Planification ECE.xlsx';
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     function printCurrentView() {

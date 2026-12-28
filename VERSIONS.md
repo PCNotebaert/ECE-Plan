@@ -24,3 +24,4 @@
 - 1.21 (28/12/2026) : après un rechargement de la page, on reste sur l'onglet ouvert.
 - 1.22 (28/12/2026) : planning matriciel, bouton « Remettre à zéro » (désaffecte les élèves et retire les TP, après confirmation).
 - 1.23 (28/12/2026) : le bouton « Répartir automatiquement » passe de l'en-tête au planning matriciel.
+- 1.24 (28/12/2026) : « Export Excel » produit un classeur au format d'import (onglets Elèves, Enseignants, Sujets) à la place du fichier CSV ; plusieurs labos par sujet relus à l'import.
