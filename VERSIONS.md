@@ -4,3 +4,4 @@
 - 1.1 (28/12/2026) : colonnes des laboratoires de même largeur sur le planning matriciel.
 - 1.2 (28/12/2026) : un laboratoire avec 2 examinateurs a une colonne 2 fois plus large.
 - 1.3 (28/12/2026) : largeur des colonnes selon le contenu (égale à contenu égal, double pour 2 examinateurs, réduite pour un labo vide).
+- 1.4 (28/12/2026) : les étiquettes « TT » et « Prof ! » ne se coupent plus.
