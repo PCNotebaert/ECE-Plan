@@ -27,3 +27,4 @@
 - 1.24 (28/12/2026) : « Export Excel » produit un classeur au format d'import (onglets Elèves, Enseignants, Sujets) à la place du fichier CSV ; plusieurs labos par sujet relus à l'import.
 - 1.25 (28/12/2026) : la ligne « laboratoire + Convocation » des onglets Enseignants et Sujets est lue à l'import (laboratoire de convocation) et réécrite à l'export.
 - 1.26 (28/12/2026) : le tableau de bord signale les TP non affectés dans le planning matriciel.
+- 1.27 (28/12/2026) : « Banque de sujets » ; case « Tous » en fin de liste des créneaux et des labos (formulaire et chaque sujet).

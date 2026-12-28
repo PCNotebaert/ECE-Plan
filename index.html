@@ -136,7 +136,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
         </div>
         <div>
           <h1 class="text-lg font-bold text-slate-900 leading-tight">ECE Plan</h1>
-          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.26</p>
+          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.27</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -674,11 +674,11 @@ html body table thead th{font-family:inherit;color:#3b2b30}
         </div>
       </div>
 
-      <!-- Banque de sujets glissables -->
+      <!-- Banque de sujets -->
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-semibold text-slate-900">Banque de sujets glissables</h2>
+            <h2 class="text-sm font-semibold text-slate-900">Banque de sujets</h2>
             <p class="text-xs text-slate-500">Glissez un sujet vers un élève dans l'onglet <strong>Élèves</strong> ou sur une carte du <strong>Planning matriciel</strong>.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -2736,6 +2736,25 @@ html body table thead th{font-family:inherit;color:#3b2b30}
       renderAll();
     }
 
+    function toggleSubjectAllSlots(subjectId, checked) {
+      const sub = (state.subjects || []).find(x => x.id === subjectId);
+      if (!sub) return;
+      const indices = checked ? computeSlots().map(sl => sl.index) : [];
+      sub.slotIndices = indices;
+      sub.slotIndex = indices.length ? String(indices[0]) : '';
+      saveData();
+      renderAll();
+    }
+
+    function toggleSubjectAllLabs(subjectId, checked) {
+      const sub = (state.subjects || []).find(x => x.id === subjectId);
+      if (!sub) return;
+      setSubjectLabs(sub, checked ? getAllLabNames() : []);
+      if (checked) completerTPsManquants();
+      saveData();
+      renderAll();
+    }
+
     function getSubjectByCode(code) {
       const c = normalizeName(code);
       if (!c) return null;
@@ -3281,12 +3300,12 @@ html body table thead th{font-family:inherit;color:#3b2b30}
       if (subBoxesWrap) {
         const prevChecked = new Set([...subBoxesWrap.querySelectorAll('input[type="checkbox"][data-slot-box="1"]:checked')].map(i => i.value));
         const allChecked = slots.length > 0 && slots.every(sl => prevChecked.has(String(sl.index)));
-        const selectAllHtml = `<label class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-50 border border-blue-300 text-[11px] font-semibold text-blue-800 cursor-pointer"><input type="checkbox" id="sub-slot-select-all" ${allChecked ? 'checked' : ''} onchange="toggleAllSubSlotCheckboxes(this.checked)" class="rounded text-blue-600" />Sélectionner tout</label>`;
-        subBoxesWrap.innerHTML = selectAllHtml + slots.map(sl => {
+        const selectAllHtml = `<label class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-50 border border-blue-300 text-[11px] font-semibold text-blue-800 cursor-pointer"><input type="checkbox" id="sub-slot-select-all" ${allChecked ? 'checked' : ''} onchange="toggleAllSubSlotCheckboxes(this.checked)" class="rounded text-blue-600" />Tous</label>`;
+        subBoxesWrap.innerHTML = slots.map(sl => {
           const val = String(sl.index);
           const isChecked = prevChecked.has(val) ? 'checked' : '';
           return `<label class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-slate-300 text-[11px] text-slate-700 cursor-pointer"><input type="checkbox" data-slot-box="1" value="${val}" ${isChecked} onchange="syncSelectAllSubSlotCheckbox()" class="rounded text-blue-600" />${sl.label}</label>`;
-        }).join('');
+        }).join('') + selectAllHtml;
       }
 
       const labNames = getAllLabNames();
@@ -3294,8 +3313,8 @@ html body table thead th{font-family:inherit;color:#3b2b30}
       if (labBoxesWrap) {
         const prev = new Set([...labBoxesWrap.querySelectorAll('input[data-lab-box="1"]:checked')].map(i => i.value));
         const all = labNames.length > 0 && labNames.every(l => prev.has(l));
-        labBoxesWrap.innerHTML = `<label class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-50 border border-blue-300 text-[11px] font-semibold text-blue-800 cursor-pointer"><input type="checkbox" id="sub-lab-select-all" ${all ? 'checked' : ''} onchange="toggleAllSubLabCheckboxes(this.checked)" class="rounded text-blue-600" />Sélectionner tout</label>`
-          + labNames.map(l => `<label class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-slate-300 text-[11px] text-slate-700 cursor-pointer"><input type="checkbox" data-lab-box="1" value="${escapeHTML(l)}" ${prev.has(l) ? 'checked' : ''} onchange="syncSelectAllSubLabCheckbox()" class="rounded text-blue-600" />${escapeHTML(l)}</label>`).join('');
+        labBoxesWrap.innerHTML = labNames.map(l => `<label class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-slate-300 text-[11px] text-slate-700 cursor-pointer"><input type="checkbox" data-lab-box="1" value="${escapeHTML(l)}" ${prev.has(l) ? 'checked' : ''} onchange="syncSelectAllSubLabCheckbox()" class="rounded text-blue-600" />${escapeHTML(l)}</label>`).join('')
+          + `<label class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-50 border border-blue-300 text-[11px] font-semibold text-blue-800 cursor-pointer"><input type="checkbox" id="sub-lab-select-all" ${all ? 'checked' : ''} onchange="toggleAllSubLabCheckboxes(this.checked)" class="rounded text-blue-600" />Tous</label>`;
       }
       const bankLabsEl = document.getElementById('bank-select-all-labs');
       if (bankLabsEl) {
@@ -3327,6 +3346,9 @@ html body table thead th{font-family:inherit;color:#3b2b30}
             const checked = subjectHasLab(sub, normalizeName(l)) ? 'checked' : '';
             return `<label class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] text-slate-700 cursor-pointer"><input type="checkbox" data-lab-index="${i}" ${checked} onchange="toggleSubjectLabCheckbox('${sub.id}', getAllLabNames()[${i}], this.checked)" class="rounded text-blue-600" />${escapeHTML(l)}</label>`;
           }).join('');
+          const tousBox = (fn, checked) => `<label class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-50 border border-blue-300 text-[10px] font-semibold text-blue-800 cursor-pointer"><input type="checkbox" ${checked ? 'checked' : ''} onchange="${fn}('${sub.id}', this.checked)" class="rounded text-blue-600" />Tous</label>`;
+          const slotTous = slots.length ? tousBox('toggleSubjectAllSlots', slots.every(sl => subSlotIndices.includes(sl.index))) : '';
+          const labTous = labNames.length ? tousBox('toggleSubjectAllLabs', labNames.every(l => subjectHasLab(sub, normalizeName(l)))) : '';
           return `
             <div
               draggable="true"
@@ -3344,10 +3366,10 @@ html body table thead th{font-family:inherit;color:#3b2b30}
                 <button type="button" onclick="deleteSubject('${sub.id}')" class="text-slate-400 hover:text-red-600 text-sm font-bold">&times;</button>
               </div>
               <div class="flex flex-wrap gap-1 pt-1 border-t border-emerald-100" onmousedown="event.stopPropagation()" draggable="false">
-                ${slotChecks}
+                ${slotChecks}${slotTous}
               </div>
               <div class="flex flex-wrap gap-1 pt-1 border-t border-emerald-100" onmousedown="event.stopPropagation()" draggable="false">
-                ${labChecks}
+                ${labChecks}${labTous}
               </div>
               <div class="flex items-center justify-between gap-2 text-[11px] text-slate-600">
                 <span class="truncate">${escapeHTML(sub.theme || '—')}</span>
