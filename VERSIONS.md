@@ -30,3 +30,4 @@
 - 1.27 (28/12/2026) : « Banque de sujets » ; case « Tous » en fin de liste des créneaux et des labos (formulaire et chaque sujet).
 - 1.28 (28/12/2026) : planning matriciel : « Remettre à zéro », « Répartir automatiquement » et « Affecter les TPs » dans une barre flottante en bas de l'écran.
 - 1.29 (28/12/2026) : tableau de bord : alertes nominatives pour les élèves et les enseignants affectés sur aucun créneau et pour les sujets TP non affectés.
+- 1.30 (28/12/2026) : « Remettre à zéro » propose les élèves, les TP ou tout.
