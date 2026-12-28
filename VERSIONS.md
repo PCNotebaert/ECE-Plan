@@ -20,3 +20,4 @@
 - 1.17 (28/12/2026) : en-tête du planning matriciel réorganisé ; l'état des affectations est une pastille à côté du titre, le bouton « Affecter les TPs » reste à droite.
 - 1.18 (28/12/2026) : onglet Sujets ECE, un sujet peut être associé à un ou plusieurs labos par des cases à cocher (formulaire d'ajout et cartes de la banque), avec « Tous les labos ».
 - 1.19 (28/12/2026) : planning matriciel, plusieurs TP possibles sur une même case (« + Ajouter un TP ») ; élèves répartis entre ces TP, code du TP sur chaque carte, clic pour changer.
+- 1.20 (28/12/2026) : une fois les TP affectés, un enseignant ajouté reçoit automatiquement le TP de son labo que les autres n'ont pas encore (aussi quand le TP est ajouté après lui) ; un TP retiré à la main n'est pas remis.

@@ -136,7 +136,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
         </div>
         <div>
           <h1 class="text-lg font-bold text-slate-900 leading-tight">ECE Plan</h1>
-          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.19</p>
+          <p class="text-xs text-slate-500">Répartition des passages des ECE du Baccalauréat · Version 1.20</p>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -1169,6 +1169,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
       }
 
       state.assignments = newAssignments;
+      completerTPsManquants();
       state.slotExaminerSubjects = (state.slotExaminerSubjects && typeof state.slotExaminerSubjects === 'object')
         ? { ...state.slotExaminerSubjects }
         : {};
@@ -2020,6 +2021,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
         state.labs = [...labSet];
         state.examiners = state.examiners.concat(imported);
       }
+      completerTPsManquants();
       saveData();
       fb.textContent = `${imported.length} examinateur(s) importé(s) avec succès.`;
       document.getElementById('import-examiners-text').value = '';
@@ -2638,6 +2640,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
       const labs = getSubjectLabs(sub).filter(l => normalizeName(l) !== key);
       if (checked) labs.push(labName);
       setSubjectLabs(sub, labs.sort((a, b) => a.localeCompare(b, 'fr', { numeric: true })));
+      if (checked) completerTPsManquants();
       saveData();
       renderAll();
     }
@@ -2645,6 +2648,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
     function toggleSelectAllBankLabs(checked) {
       const all = getAllLabNames();
       (state.subjects || []).forEach(sub => setSubjectLabs(sub, checked ? [...all] : []));
+      if (checked) completerTPsManquants();
       saveData();
       renderAll();
     }
@@ -2791,6 +2795,27 @@ html body table thead th{font-family:inherit;color:#3b2b30}
       return [...new Set([first, ...extra])].filter(c => c === first || getSubjectByCode(c));
     }
 
+    // Une fois les TP affectés au planning, un enseignant sans TP reçoit celui de son labo
+    // que les autres enseignants de ce labo n'ont pas encore sur le créneau
+    function completerTPsManquants() {
+      const affectes = state.slotExaminerSubjects || {};
+      if (!Object.values(affectes).some(Boolean)) return;
+      computeSlots().forEach(slot => {
+        const labDe = ex => normalizeName(getExaminerLabForSlot(ex, slot.index) || ex.lab || '');
+        (state.examiners || []).forEach(ex => {
+          const key = slot.index + '__' + ex.id;
+          if (affectes[key] || (state.movedExaminerSlots || {})[key]) return;
+          const lab = labDe(ex);
+          if (!lab) return;
+          const pris = new Set(state.examiners.filter(o => o.id !== ex.id && labDe(o) === lab)
+            .flatMap(o => getCellCodes(o.id, slot.index)));
+          const libre = (state.subjects || []).find(s =>
+            subjectHasLab(s, lab) && subjectMatchesSlot(s, String(slot.index)) && !pris.has(s.code));
+          if (libre) affectes[key] = libre.code;
+        });
+      });
+    }
+
     function elevesDeLaCase(examinerId, slotIndex) {
       return (state.students || []).filter(s => {
         const a = state.assignments[s.id];
@@ -2863,6 +2888,9 @@ html body table thead th{font-family:inherit;color:#3b2b30}
       const ancien = String(state.slotExaminerSubjects[key] || '').trim();
       if (trimmed) state.slotExaminerSubjects[key] = trimmed;
       else delete state.slotExaminerSubjects[key];
+      if (!state.movedExaminerSlots) state.movedExaminerSlots = {};
+      if (trimmed) delete state.movedExaminerSlots[key];
+      else state.movedExaminerSlots[key] = true;
       const extras = state.slotExaminerExtra || {};
       if (!trimmed) delete extras[key];
       else if (extras[key]) extras[key] = extras[key].filter(c => c !== trimmed);
@@ -3169,6 +3197,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
         return;
       }
       state.subjects = replace ? imported : (state.subjects || []).concat(imported);
+      completerTPsManquants();
       saveData();
       fb.textContent = `${imported.length} sujet(s) importé(s) (affectation optionnelle).`;
       document.getElementById('import-subjects-text').value = '';
@@ -3830,6 +3859,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
         });
         e.target.reset();
         document.getElementById('ex-cap').value = 2;
+        completerTPsManquants();
         saveData();
         renderAll();
       });
@@ -3875,6 +3905,7 @@ html body table thead th{font-family:inherit;color:#3b2b30}
           slotIndices: finalSlots
         });
         e.target.reset();
+        completerTPsManquants();
         saveData();
         renderAll();
       });
