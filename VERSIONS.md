@@ -11,3 +11,5 @@
 - 1.8 (28/12/2026) : liste des élèves : titre du sujet lisible, créneau et enseignant sur deux lignes, sans ascenseur horizontal.
 - 1.9 (28/12/2026) : liste des élèves aux colonnes les plus étroites possible ; liste déroulante des sujets quand aucun n'est affecté ; sujet choisi = exception signalée dans le planning matriciel.
 - 1.10 (28/12/2026) : liste des élèves sur toute la largeur ; sujet ECE toujours en liste déroulante (exception en violet, sans étiquette) ; « Enseignant habituel ».
+- 1.11 (28/12/2026) : tri de la liste des élèves par clic sur les en-têtes (par nom par défaut).
+- 1.12 (28/12/2026) : polices un peu plus petites.
