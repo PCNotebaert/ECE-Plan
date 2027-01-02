@@ -34,3 +34,4 @@
 - 1.31 (28/12/2026) : « Autres aménagements » par élève (liste déroulante, colonne Excel à l'import et à l'export, remarques des feuilles de route).
 - 1.32 (28/12/2026) : l'export nomme la nouvelle colonne « Autre aménagement », comme dans le classeur modèle.
 - 1.33 (28/12/2026) : « Autres aménagements » devient un champ libre (saisie à la main ou Excel).
+- 1.34 (02/01/2027) : icône d'onglet (fiole).
