@@ -35,3 +35,4 @@
 - 1.32 (28/12/2026) : l'export nomme la nouvelle colonne « Autre aménagement », comme dans le classeur modèle.
 - 1.33 (28/12/2026) : « Autres aménagements » devient un champ libre (saisie à la main ou Excel).
 - 1.34 (02/01/2027) : icône d'onglet (fiole).
+- 1.35 (02/01/2027) : planning matriciel : un accordéon par créneau (avec « Tout déplier / Tout replier »), plus d'ascenseur dans le tableau, boutons dans une barre fixe au-dessus du planning.
